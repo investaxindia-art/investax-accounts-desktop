@@ -1,0 +1,48 @@
+{
+  "name": "investax-accounts-desktop",
+  "productName": "Investax Accounts",
+  "version": "1.0.0",
+  "description": "Investax Accounts for Windows — GST billing, accounts, stock and payments.",
+  "author": "Investax India Technologies LLP",
+  "homepage": "https://accounts.investaxindia.com",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/config.js",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11",
+    "electron-window-state": "5.0.3"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.investaxindia.accounts.desktop",
+    "productName": "Investax Accounts",
+    "copyright": "© Investax India Technologies LLP",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**/*", "package.json"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "Investax-Accounts-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Investax Accounts",
+      "uninstallDisplayName": "Investax Accounts",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [{ "provider": "generic", "url": "https://accounts.investaxindia.com/desktop/update" }]
+  }
+}

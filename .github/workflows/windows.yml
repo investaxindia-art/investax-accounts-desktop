@@ -1,0 +1,53 @@
+name: Windows installer
+
+# Builds the Windows installer on every push to main (or by hand) and puts it on the
+# "desktop-latest" release. accounts.investaxindia.com serves it from there for downloads and updates.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: windows-installer
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Check
+        run: npm run check
+      - name: Build installer
+        run: npx electron-builder --win nsis --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Publish to the desktop-latest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          cd dist
+          ls -la
+          gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --title "Desktop latest" --notes "Latest Windows installer" --latest=false
+          # Keep only the current files on the release
+          for a in $(gh release view desktop-latest --json assets --jq '.assets[].name'); do gh release delete-asset desktop-latest "$a" -y; done
+          gh release upload desktop-latest latest.yml "Investax-Accounts-Setup-${VERSION}.exe" "Investax-Accounts-Setup-${VERSION}.exe.blockmap" --clobber
+          gh release edit desktop-latest --title "Desktop latest (v${VERSION})"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: investax-accounts-windows
+          path: |
+            dist/*.exe
+            dist/latest.yml
+          retention-days: 14
